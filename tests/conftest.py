@@ -7,7 +7,13 @@ from openxg import build, config, matches
 
 # Small, fixed set of dev matches (none from the final test set). Chosen to cover:
 FIXTURE_MATCH_IDS = {
-    # filled in below once the data is inspected
+    7582: "WC 2018 Spain-Russia: own goal, extra time, penalty shoot-out",
+    3794686: "Euro 2020 Croatia-Spain 3-5: own goal, extra time, 360",
+    7530: "WC 2018 France-Australia: own goal and a penalty",
+    68357: "WWC 2019 Norway-Australia: women's, shoot-out",
+    7430: "NWSL 2018: women's, integer (fidelity 1) coordinates, like WC 2018",
+    68313: "La Liga 2004/05 Barcelona-Osasuna: single-team season",
+    3895052: "Bundesliga 2023/24 Leverkusen-Leipzig: recent, 360",
 }
 
 requires_raw = pytest.mark.skipif(not config.RAW.exists(), reason=f"open data not found at {config.RAW}")

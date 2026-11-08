@@ -27,7 +27,9 @@ FINAL_TEST_SEASONS = {
 
 # A season counts as single-team when one team plays in at least this share of its matches
 # (Barcelona's La Liga seasons, Arsenal 2003/04, Leverkusen 2023/24, the one-match finals, ...).
-SINGLE_TEAM_SHARE = 0.9
+# At DATA_VERSION the shares jump from 0.36 (NWSL 2018) to 0.83 (WC 1974, Netherlands), so any
+# threshold in that gap gives the same flags.
+SINGLE_TEAM_SHARE = 0.75
 
 SPLIT_COLUMNS = ["match_id", "competition_id", "season_id", "competition_name", "season_name", "match_date"]
 
