@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "openxg"
+version = "0.1.0"
+description = "An open, calibrated expected-goals model for unseen competitions"
+requires-python = ">=3.11"
+license = "MIT"
+# Exact pins: a parser change in kloppy would silently change the shot table.
+dependencies = [
+    "kloppy==3.19.1",
+    "pandas==2.3.2",
+    "pyarrow==21.0.0",
+    "joblib==1.5.2",
+]
+
+[project.optional-dependencies]
+dev = ["pytest==8.4.2"]
+
+[tool.setuptools.packages.find]
+where = ["src"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
