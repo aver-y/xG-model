@@ -4,16 +4,49 @@ An open, calibrated expected-goals model for unseen competitions (COMP 5118, CAR
 
 ## Setup
 
-```bash
-python -m venv .venv
-.venv/Scripts/activate            # Windows; `source .venv/bin/activate` elsewhere
-pip install -e ".[dev]"
+### Windows PowerShell (keep everything local)
+
+Run these commands from the repository folder. `%LOCALAPPDATA%` is local to
+the computer and is not synchronized by OneDrive, so the virtual environment
+and the several-GB data directory stay off OneDrive:
+
+```powershell
+# If the repository is currently inside OneDrive, clone it to a local folder first:
+git clone https://github.com/aver-y/xG-model.git "$env:USERPROFILE\src\xG-model"
+Set-Location "$env:USERPROFILE\src\xG-model"
+
+$projectDir = (Get-Location).Path
+$venvDir = Join-Path $env:LOCALAPPDATA "openxg-venv"
+$dataDir = Join-Path $env:LOCALAPPDATA "openxg-data"
+
+New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
+py -3.11 -m venv $venvDir
+& "$venvDir\Scripts\Activate.ps1"
+python -m pip install -e "${projectDir}[dev]"
+
+# Use this directory for the current PowerShell session and future sessions.
+$env:OPENXG_DATA_DIR = $dataDir
+[Environment]::SetEnvironmentVariable("OPENXG_DATA_DIR", $dataDir, "User")
 ```
 
-The raw data is several GB. Keep it out of synced folders (OneDrive, Dropbox) by
-pointing `OPENXG_DATA_DIR` somewhere local, e.g.
-`setx OPENXG_DATA_DIR C:\Users\<you>\openxg-data` (Windows) or
-`export OPENXG_DATA_DIR=~/openxg-data`. It defaults to `./data`.
+If the repository is already outside OneDrive, skip the `git clone` and
+`Set-Location` lines. If PowerShell blocks activation, run
+`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then activate the
+environment again.
+
+### macOS/Linux
+
+```bash
+python -m venv .venv
+source .venv/bin/activate
+pip install -e ".[dev]"
+
+# Keep raw and generated data outside synced folders.
+export OPENXG_DATA_DIR="$HOME/openxg-data"
+```
+
+The `OPENXG_DATA_DIR` setting controls raw data, caches, processed tables, and
+locked test outputs. It defaults to `./data` only when the variable is not set.
 
 ## Rebuild everything
 
