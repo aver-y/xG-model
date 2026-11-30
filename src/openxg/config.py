@@ -32,6 +32,38 @@ SPLITS = REPO_ROOT / "splits"
 FINAL_TEST_CSV = SPLITS / "final_test.csv"
 REPORTS = REPO_ROOT / "reports"
 
+# Features (dev under processed/, test under locked/; only builders write the locked ones).
+FEATURES_DEV = PROCESSED / "features_dev.parquet"
+FEATURES_TEST = LOCKED / "features_test.parquet"
+RAW_360 = RAW / "three-sixty"
+FRAMES360_DEV = PROCESSED / "threesixty_frames_dev.parquet"
+VISIBLE360_DEV = PROCESSED / "threesixty_visible_dev.parquet"
+FEATURES360_DEV = PROCESSED / "features360_dev.parquet"
+FRAMES360_TEST = LOCKED / "threesixty_frames_test.parquet"
+VISIBLE360_TEST = LOCKED / "threesixty_visible_test.parquet"
+FEATURES360_TEST = LOCKED / "features360_test.parquet"
+
+# Models and predictions.
+PREDICTIONS_DEV = PROCESSED / "predictions_dev.parquet"
+PREDICTIONS_ABLATION_DEV = PROCESSED / "predictions_ablation_dev.parquet"
+PREDICTIONS_NO_SINGLE_DEV = PROCESSED / "predictions_no_single_team_dev.parquet"
+PREDICTIONS_360_DEV = PROCESSED / "predictions_360_dev.parquet"
+MODELS = DATA_DIR / "models"
+LOCO_MODELS = MODELS / "loco"
+WEIGHTS = Path(__file__).resolve().parent / "weights"
+FROZEN = WEIGHTS / "FROZEN.json"
+
+# Reports (committed, dev only except reports/final, written once by final.py).
+TUNING = REPORTS / "tuning"
+EVAL = REPORTS / "eval"
+STUDY360 = REPORTS / "study360"
+ROBUSTNESS = REPORTS / "robustness"
+SANITY = REPORTS / "sanity"
+STABILITY = REPORTS / "stability"
+FINAL_REPORTS = REPORTS / "final"
+
+SEED = 5118
+
 
 def data_version() -> str:
     return (REPO_ROOT / "DATA_VERSION").read_text().strip()

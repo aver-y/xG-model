@@ -1,10 +1,12 @@
-"""Command line: ``python -m openxg {data,matches,split,shots,summary,all}``."""
+"""Command line: ``python -m openxg <command>``. ``all`` rebuilds every dev number."""
 
 from __future__ import annotations
 
 import argparse
 
 import pandas as pd
+
+PIPELINE = ["data", "matches", "split", "shots", "summary", "features", "threesixty"]
 
 
 def main() -> None:
@@ -18,26 +20,48 @@ def main() -> None:
     shots = sub.add_parser("shots", help="build shot / freeze-frame tables")
     shots.add_argument("-j", "--jobs", type=int, default=-1)
     sub.add_parser("summary", help="write reports/week1_summary.csv (dev only)")
-    sub.add_parser("all", help="data, matches, split, shots, summary")
+    sub.add_parser("features", help="build feature sets T0-T2/TR (dev + locked test)")
+    sub.add_parser("threesixty", help="build 360 frames and T3 features (dev + locked test)")
+    sub.add_parser("all", help=" -> ".join(PIPELINE))
     args = parser.parse_args()
 
-    from openxg import build, config, fetch, matches, summary
+    steps = PIPELINE if args.cmd == "all" else [args.cmd]
+    jobs = getattr(args, "jobs", -1)
 
-    if args.cmd in ("data", "all"):
-        fetch.fetch(with_360=getattr(args, "with_360", False))
-    if args.cmd in ("matches", "all"):
-        m = matches.write_matches()
-        print(f"{len(m)} matches in {m.groupby(['competition_id', 'season_id']).ngroups} competition-seasons")
-    if args.cmd in ("split", "all"):
-        s = matches.write_final_test_split(pd.read_parquet(config.MATCHES), force=getattr(args, "force", False))
-        print(f"final test: {len(s)} matches -> {config.FINAL_TEST_CSV.relative_to(config.REPO_ROOT)}")
-    if args.cmd in ("shots", "all"):
-        fetch.verify()
-        build.build(n_jobs=getattr(args, "jobs", -1))
-    if args.cmd in ("summary", "all"):
-        with pd.option_context("display.width", 200, "display.max_columns", 20):
-            print(summary.week1_summary())
+    from openxg import config
 
+    for step in steps:
+        if step == "data":
+            from openxg import fetch
 
+            fetch.fetch(with_360=getattr(args, "with_360", False) or args.cmd == "all")
+        elif step == "matches":
+            from openxg import matches
+
+            m = matches.write_matches()
+            print(f"{len(m)} matches in {m.groupby(['competition_id', 'season_id']).ngroups} competition-seasons")
+        elif step == "split":
+            from openxg import matches
+
+            s = matches.write_final_test_split(pd.read_parquet(config.MATCHES), force=getattr(args, "force", False))
+            print(f"final test: {len(s)} matches -> {config.FINAL_TEST_CSV.relative_to(config.REPO_ROOT)}")
+        elif step == "shots":
+            from openxg import build, fetch
+
+            fetch.verify()
+            build.build(n_jobs=jobs)
+        elif step == "summary":
+            from openxg import summary
+
+            with pd.option_context("display.width", 200, "display.max_columns", 20):
+                print(summary.week1_summary())
+        elif step == "features":
+            from openxg import features
+
+            features.write_features()
+        elif step == "threesixty":
+            from openxg import threesixty
+
+            threesixty.write_all()
 if __name__ == "__main__":
     main()
