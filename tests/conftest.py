@@ -30,6 +30,16 @@ def match_table() -> pd.DataFrame:
 
 
 @pytest.fixture(scope="session")
+def fixture_tables(fixture_matches):
+    """(shots, freeze_frames) for every fixture match, concatenated in fixture order."""
+    from openxg.shots import freeze_frames_from_events, shots_from_events
+
+    shots = pd.concat([shots_from_events(e, m) for e, m, _ in fixture_matches.values()], ignore_index=True)
+    ff = pd.concat([freeze_frames_from_events(e) for e, _, _ in fixture_matches.values()], ignore_index=True)
+    return shots, ff
+
+
+@pytest.fixture(scope="session")
 def fixture_matches(match_table):
     """{match_id: (kloppy events, match meta, raw event dicts)} for the fixture matches."""
     if not config.RAW.exists():

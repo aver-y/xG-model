@@ -24,6 +24,8 @@ def _git(*args: str) -> str:
 
 def fetch(with_360: bool = False) -> None:
     sha = config.data_version()
+    # Never drop 360 files that are already checked out: later stages (T3, robustness) need them.
+    with_360 = with_360 or config.RAW_360.exists()
     paths = SPARSE_PATHS + ([THREE_SIXTY] if with_360 else [])
     if not (config.RAW_REPO / ".git").exists():
         config.RAW_REPO.mkdir(parents=True, exist_ok=True)
@@ -36,7 +38,7 @@ def fetch(with_360: bool = False) -> None:
         _git("fetch", "--depth", "1", "--filter=blob:none", "origin", sha)
         _git("checkout", "-q", "--detach", sha)
     verify()
-    _write_manifest()
+    _write_manifest(paths)
 
 
 def _head() -> str | None:
@@ -56,8 +58,9 @@ def verify() -> None:
         raise RuntimeError(f"open-data working tree has local changes:\n{dirty[:2000]}")
 
 
-def _write_manifest() -> None:
-    listing = _git("ls-tree", "-r", "HEAD", "--", *SPARSE_PATHS)
+def _write_manifest(paths: list[str]) -> None:
+    """Blob hash of every checked-out file (events, lineups, matches and, if fetched, 360)."""
+    listing = _git("ls-tree", "-r", "HEAD", "--", *paths)
     rows = (line.split(None, 3) for line in listing.splitlines())
     (config.DATA_DIR / "raw_manifest.tsv").write_text(
         "".join(f"{obj}\t{path}\n" for _mode, _type, obj, path in rows)
