@@ -1,5 +1,21 @@
 # OpenXG weeks 2–4: shared context (read this first)
 
+> **Superseded in part (Nov 20).** `docs/preregistration.md` and `docs/features.md` are now
+> authoritative; they answer the proposal feedback. Changes to the contracts below:
+>
+> - **T0** is `distance`, `angle`, `is_female`, without `x` or `abs_y_offset`, so the
+>   LightGBM monotone constraints on distance and angle mean something.
+> - **Mirror-invariant features.** `body_part` ∈ {Foot, Head, Other} plus `inverted_foot`.
+>   The eight pressure sectors are folded into five symmetric groups.
+> - **Nested LOCO tuning.** Calibrators are fitted on the inner out-of-fold predictions.
+> - **Headline metric.** Per-competition calibration intercept and slope, meta-analysed,
+>   replace the 5% aggregate-goals target. Pooled LOCO Brier is still the tuning score.
+> - **Ownership follows the proposal (Section 5).** A: features, 360 data, the 360 and
+>   robustness studies. B: models, calibration, the release. C: the evaluation protocol,
+>   the metrics, the StatsBomb comparison and the checks. Each person commits their own part.
+>
+> Everything else (data facts, geometry, rules in §8) still holds.
+
 This file is the common context for three people (and their coding agents) working in
 parallel on three branches off `main`. Each person also has a brief:
 `A_features.md` (Jonah), `B_models.md` (Avery), `C_evaluation.md` (Austin).
