@@ -6,7 +6,8 @@ import argparse
 
 import pandas as pd
 
-PIPELINE = ["data", "matches", "split", "shots", "summary", "features", "threesixty"]
+PIPELINE = ["data", "matches", "split", "shots", "summary", "features", "threesixty",
+            "train", "speed"]
 
 
 def main() -> None:
@@ -22,6 +23,11 @@ def main() -> None:
     sub.add_parser("summary", help="write reports/week1_summary.csv (dev only)")
     sub.add_parser("features", help="build feature sets T0-T2/TR (dev + locked test)")
     sub.add_parser("threesixty", help="build 360 frames and T3 features (dev + locked test)")
+    train = sub.add_parser("train", help="nested LOCO tuning, calibration, predictions, released weights")
+    train.add_argument("--kinds", nargs="+", default=None, help="logreg lgbm lgbm_free")
+    train.add_argument("--sets", nargs="+", default=None, help="T0 T1 T2 TR")
+    train.add_argument("-j", "--jobs", type=int, default=-1)
+    sub.add_parser("speed", help="prediction latency and throughput -> reports/speed.csv")
     sub.add_parser("all", help=" -> ".join(PIPELINE))
     args = parser.parse_args()
 
@@ -63,5 +69,13 @@ def main() -> None:
             from openxg import threesixty
 
             threesixty.write_all()
+        elif step == "train":
+            from openxg import train
+
+            train.run(kinds=getattr(args, "kinds", None), sets=getattr(args, "sets", None), n_jobs=jobs)
+        elif step == "speed":
+            from openxg import predict
+
+            predict.benchmark()
 if __name__ == "__main__":
     main()
