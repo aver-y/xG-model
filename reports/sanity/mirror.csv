@@ -1,0 +1,9 @@
+model,feature_set,shots,max_abs_diff,identical
+lgbm,T0,95677,0.0,True
+lgbm,T1,95677,0.0,True
+lgbm,T2,95677,0.0,True
+lgbm,TR,95677,0.0,True
+logreg,T0,95677,0.0,True
+logreg,T1,95677,0.0,True
+logreg,T2,95677,0.0,True
+logreg,TR,95677,0.0,True
