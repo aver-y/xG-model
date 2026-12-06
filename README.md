@@ -37,6 +37,9 @@ environment again.
 ### macOS/Linux
 
 ```bash
+# macOS only: LightGBM requires the OpenMP runtime.
+brew install libomp
+
 python -m venv .venv
 source .venv/bin/activate
 pip install -e ".[dev]"
@@ -51,11 +54,11 @@ locked test outputs. It defaults to `./data` only when the variable is not set.
 ## Rebuild everything
 
 ```bash
-python -m openxg all     # data -> matches -> split -> shots -> summary
+python -m openxg all     # data -> matches -> split -> shots -> summary -> features -> threesixty -> train -> speed
 python -m pytest
 ```
 
-Or step by step (`make data shots summary test` does the same where `make` exists):
+Or run individual commands (`make data shots summary test` covers the data preparation steps):
 
 | command | output |
 |---|---|
@@ -64,6 +67,16 @@ Or step by step (`make data shots summary test` does the same where `make` exist
 | `python -m openxg split` | `splits/final_test.csv` (committed; refuses to change) |
 | `python -m openxg shots` | `processed/shots_dev.parquet`, `freeze_frames_dev.parquet`, `statsbomb_xg_dev.parquet`; the same for the test set under `locked/`; `reports/label_mismatches.csv` |
 | `python -m openxg summary` | `reports/week1_summary.csv` (dev only) |
+| `python -m openxg features` | Development and locked-test feature tables for T0–T2/TR |
+| `python -m openxg threesixty` | 360 frames and T3 feature tables |
+| `python -m openxg train` | Nested leave-one-competition-out tuning, calibration, predictions, model weights, and `reports/tuning/` logs |
+| `python -m openxg speed` | Prediction latency and throughput in `reports/speed.csv`; requires trained weights |
+
+Training supports `--kinds logreg lgbm lgbm_free`, `--sets T0 T1 T2 TR`, and
+`--jobs N`. Calibration uses inner out-of-fold predictions from training
+competitions only. Run the focused model checks with
+`python -m pytest tests/test_models.py`; the development-grid monotonicity check
+requires built shot and feature tables.
 
 ## Data decisions
 
