@@ -1,0 +1,4 @@
+model,feature_set,step_yd,shots,share_not_rising,median_change
+lgbm,T2,2.0,95677,0.6568,-0.00491
+lgbm,TR,2.0,95677,0.59443,-0.00291
+lgbm,T0,2.0,95677,1.0,-0.01064

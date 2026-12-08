@@ -7,7 +7,7 @@ import argparse
 import pandas as pd
 
 PIPELINE = ["data", "matches", "split", "shots", "summary", "features", "threesixty",
-            "train", "speed"]
+            "train", "evaluate", "sanity", "stability", "speed"]
 
 
 def main() -> None:
@@ -27,6 +27,9 @@ def main() -> None:
     train.add_argument("--kinds", nargs="+", default=None, help="logreg lgbm lgbm_free")
     train.add_argument("--sets", nargs="+", default=None, help="T0 T1 T2 TR")
     train.add_argument("-j", "--jobs", type=int, default=-1)
+    sub.add_parser("evaluate", help="metrics, calibration, subgroups, StatsBomb comparison -> reports/eval")
+    sub.add_parser("sanity", help="mirror test, xG surfaces, tight angles, ray check -> reports/sanity")
+    sub.add_parser("stability", help="team-xG split-half stability -> reports/stability")
     sub.add_parser("speed", help="prediction latency and throughput -> reports/speed.csv")
     sub.add_parser("all", help=" -> ".join(PIPELINE))
     args = parser.parse_args()
@@ -73,6 +76,18 @@ def main() -> None:
             from openxg import train
 
             train.run(kinds=getattr(args, "kinds", None), sets=getattr(args, "sets", None), n_jobs=jobs)
+        elif step == "evaluate":
+            from openxg import evaluate
+
+            evaluate.run()
+        elif step == "sanity":
+            from openxg import sanity
+
+            sanity.run()
+        elif step == "stability":
+            from openxg import stability
+
+            stability.run()
         elif step == "speed":
             from openxg import predict
 

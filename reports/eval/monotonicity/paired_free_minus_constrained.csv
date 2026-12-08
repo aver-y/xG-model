@@ -1,0 +1,13 @@
+a,b,d_brier,d_brier_lo,d_brier_hi,d_log_loss,d_log_loss_lo,d_log_loss_hi
+lgbm_free/T0/none,lgbm/T0/none,-0.000125,-0.000188,-6.2e-05,-0.000718,-0.001059,-0.000364
+lgbm_free/T0/platt,lgbm/T0/platt,-7.9e-05,-0.000141,-1.8e-05,-0.000647,-0.000989,-0.000305
+lgbm_free/T0/isotonic,lgbm/T0/isotonic,-8.4e-05,-0.000154,-3e-06,-0.00065,-0.001038,-0.000268
+lgbm_free/T1/none,lgbm/T1/none,-0.000114,-0.000207,-2.9e-05,-0.000664,-0.001029,-0.000315
+lgbm_free/T1/platt,lgbm/T1/platt,-0.000126,-0.000219,-3.6e-05,-0.000705,-0.001082,-0.000354
+lgbm_free/T1/isotonic,lgbm/T1/isotonic,-0.00012,-0.000221,-2e-05,-0.000562,-0.00102,-0.00016
+lgbm_free/T2/none,lgbm/T2/none,-4e-06,-7e-05,6e-05,-8.7e-05,-0.000305,0.000149
+lgbm_free/T2/platt,lgbm/T2/platt,1.2e-05,-5.2e-05,7.5e-05,-2e-05,-0.000234,0.000202
+lgbm_free/T2/isotonic,lgbm/T2/isotonic,7e-06,-7.8e-05,8.8e-05,-8.6e-05,-0.000498,0.000243
+lgbm_free/TR/none,lgbm/TR/none,-4.2e-05,-0.0001,1.3e-05,-0.000292,-0.000492,-8.9e-05
+lgbm_free/TR/platt,lgbm/TR/platt,-4.3e-05,-0.0001,1.3e-05,-0.000294,-0.000494,-9e-05
+lgbm_free/TR/isotonic,lgbm/TR/isotonic,-3e-05,-0.000102,3.8e-05,-0.000317,-0.000797,0.000149

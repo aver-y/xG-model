@@ -1,0 +1,9 @@
+model,feature_set,lowest_brier,released
+logreg,T0,isotonic,isotonic
+logreg,T1,isotonic,none
+logreg,T2,platt,none
+logreg,TR,none,none
+lgbm,T0,platt,platt
+lgbm,T1,none,none
+lgbm,T2,platt,none
+lgbm,TR,none,none
