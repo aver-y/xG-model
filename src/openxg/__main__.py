@@ -1,4 +1,8 @@
-"""Command line: ``python -m openxg <command>``. ``all`` rebuilds every dev number."""
+"""Command line: ``python -m openxg <command>``. ``all`` rebuilds every dev number.
+
+``freeze`` and ``final-test`` are deliberately not part of ``all``: the final test is run
+once, by the team, after the models are frozen (preregistration §10).
+"""
 
 from __future__ import annotations
 
@@ -7,7 +11,7 @@ import argparse
 import pandas as pd
 
 PIPELINE = ["data", "matches", "split", "shots", "summary", "features", "threesixty",
-            "train", "evaluate", "study360", "robustness", "sanity", "stability", "speed"]
+            "train", "evaluate", "study360", "robustness", "sanity", "stability", "speed", "card"]
 
 
 def main() -> None:
@@ -35,6 +39,11 @@ def main() -> None:
     sub.add_parser("sanity", help="mirror test, xG surfaces, tight angles, ray check -> reports/sanity")
     sub.add_parser("stability", help="team-xG split-half stability -> reports/stability")
     sub.add_parser("speed", help="prediction latency and throughput -> reports/speed.csv")
+    sub.add_parser("card", help="write the results section of reports/model_card.md from reports/")
+    sub.add_parser("freeze", help="write weights/FROZEN.json (hashes + git commit)")
+    final = sub.add_parser("final-test", help="score the frozen models on the locked test set, ONCE")
+    final.add_argument("--confirm", action="store_true", help="required: this reads the locked test set")
+    final.add_argument("--rerun-reason", default=None, help="needed to run a second time; logged")
     sub.add_parser("all", help=" -> ".join(PIPELINE))
     args = parser.parse_args()
 
@@ -104,5 +113,19 @@ def main() -> None:
             from openxg import predict
 
             predict.benchmark()
+        elif step == "card":
+            from openxg import card
+
+            card.run()
+        elif step == "freeze":
+            from openxg import final
+
+            final.freeze()
+        elif step == "final-test":
+            from openxg import final
+
+            final.run(confirm=args.confirm, rerun_reason=args.rerun_reason)
+
+
 if __name__ == "__main__":
     main()

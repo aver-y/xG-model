@@ -1,0 +1,5 @@
+# Released weights are hashed by the freeze manifest: never convert their line endings.
+src/openxg/weights/** -text
+*.parquet binary
+*.png binary
+*.gz binary

@@ -2,6 +2,29 @@
 
 An open, calibrated expected-goals model for unseen competitions (COMP 5118, CARDS P2-a).
 
+Release v1.0 includes portable model weights (LightGBM text and JSON, no pickle).
+See [model card](reports/model_card.md) for results and limitations and
+[feedback response](reports/feedback_response.md) for the proposal response.
+
+## Use a released model
+
+```python
+from openxg import predict_shot
+
+shot = {"x": 108.0, "y": 34.0, "gender": "female", "body_part": "Left Foot",
+        "technique": "Normal", "shot_type": "Open Play", "play_pattern": "Regular Play"}
+predict_shot(shot, model="lgbm", feature_set="T0")
+```
+
+Coordinates are StatsBomb yards, attacking towards x = 120. T2 accepts annotated
+freeze frames; TR uses positions only. `predict_shots` supports batch prediction.
+Released calibration defaults live in `src/openxg/weights/defaults.json`.
+
+Before the final test, the team reviews the reports and model card, runs
+`python -m openxg freeze`, and commits `src/openxg/weights/FROZEN.json`.
+Only then run `python -m openxg final-test --confirm` once together and commit
+`reports/final/`. Neither command is part of `all`.
+
 ## Setup
 
 ### Windows PowerShell (keep everything local)
@@ -54,7 +77,7 @@ locked test outputs. It defaults to `./data` only when the variable is not set.
 ## Rebuild everything
 
 ```bash
-python -m openxg all     # data -> matches -> split -> shots -> summary -> features -> threesixty -> train -> speed
+python -m openxg all     # development pipeline, including evaluation, studies, speed and model card
 python -m pytest
 ```
 
@@ -71,6 +94,14 @@ Or run individual commands (`make data shots summary test` covers the data prepa
 | `python -m openxg threesixty` | 360 frames and T3 feature tables |
 | `python -m openxg train` | Nested leave-one-competition-out tuning, calibration, predictions, model weights, and `reports/tuning/` logs |
 | `python -m openxg speed` | Prediction latency and throughput in `reports/speed.csv`; requires trained weights |
+| `python -m openxg evaluate` | Evaluation tables, comparisons and figures in `reports/eval/` |
+| `python -m openxg study360` | T2 versus T3 on matched 360 shots in `reports/study360/` |
+| `python -m openxg robustness` | Tracking perturbation studies in `reports/robustness/` |
+| `python -m openxg sanity` | Mirror symmetry, surfaces and ray checks in `reports/sanity/` |
+| `python -m openxg stability` | Team-xG split-half results in `reports/stability/` |
+| `python -m openxg card` | Regenerates the results section of `reports/model_card.md` |
+| `python -m openxg freeze` | Records weight hashes and code commit in `weights/FROZEN.json` |
+| `python -m openxg final-test --confirm` | Scores the frozen models on the locked test set, once after team review |
 
 Training supports `--kinds logreg lgbm lgbm_free`, `--sets T0 T1 T2 TR`, and
 `--jobs N`. Calibration uses inner out-of-fold predictions from training
@@ -89,4 +120,4 @@ requires built shot and feature tables.
 - **No post-shot information**: columns come from an allowlist in `src/openxg/shots.py`; `statsbomb_xg` lives in its own file for the comparison only. `tests/test_leakage.py` rebuilds every fixture shot from only the events before it and checks the row is unchanged.
 - `open_goal` and `one_on_one` are StatsBomb annotator judgements made before the shot; they are in the table, but no feature set in the proposal uses them yet.
 
-Data: [StatsBomb Open Data](https://github.com/statsbomb/open-data), used under its non-commercial licence with attribution. Code: MIT.
+Data: [StatsBomb Open Data](https://github.com/statsbomb/open-data), used under its non-commercial licence with attribution. Released weights carry the same non-commercial and attribution terms. Code: MIT.
