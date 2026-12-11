@@ -1,0 +1,7 @@
+model,perturbation,max_level_beats_T0,max_level_beats_T0_and_beta_ok,levels_tested
+lgbm,noise,1.0,0.5,"0.5,1.0,2.0,3.0"
+lgbm,drop_players,0.5,0.5,"0.1,0.25,0.5"
+lgbm,drop_keeper,0.5,0.5,"0.1,0.25,0.5"
+logreg,noise,1.0,0.5,"0.5,1.0,2.0,3.0"
+logreg,drop_players,0.25,0.25,"0.1,0.25,0.5"
+logreg,drop_keeper,0.1,0.0,"0.1,0.25,0.5"
