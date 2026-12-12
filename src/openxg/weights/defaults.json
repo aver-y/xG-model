@@ -1,0 +1,10 @@
+{
+ "lgbm_T0": "platt",
+ "lgbm_T1": "none",
+ "lgbm_T2": "none",
+ "lgbm_TR": "none",
+ "logreg_T0": "isotonic",
+ "logreg_T1": "none",
+ "logreg_T2": "none",
+ "logreg_TR": "none"
+}

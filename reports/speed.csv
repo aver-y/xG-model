@@ -1,0 +1,9 @@
+model,feature_set,single_median_ms,single_p95_ms,batch_shots,batch_seconds,batch_shots_per_s,machine
+lgbm,T0,19.052,31.9892,96737,4.0265,24024.844,"AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD / Windows"
+lgbm,T1,28.0543,37.7044,96737,2.2046,43878.6739,"AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD / Windows"
+lgbm,T2,27.0733,37.8996,96737,6.9705,13878.1015,"AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD / Windows"
+lgbm,TR,28.5804,31.2411,96737,3.747,25816.9204,"AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD / Windows"
+logreg,T0,27.4677,30.6956,96737,1.3074,73994.2807,"AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD / Windows"
+logreg,T1,26.3347,34.8976,96737,1.5023,64392.9581,"AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD / Windows"
+logreg,T2,30.6818,35.6204,96737,1.6872,57337.2058,"AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD / Windows"
+logreg,TR,22.1407,30.9286,96737,1.3521,71545.9924,"AMD64 Family 25 Model 97 Stepping 2, AuthenticAMD / Windows"

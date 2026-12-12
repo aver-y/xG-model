@@ -1,10 +1,10 @@
 # Thin wrapper around the Python CLI, which is the real entry point (works without make).
 PY ?= python
 
-.PHONY: data matches split shots summary test all
+.PHONY: data matches split shots summary features threesixty train evaluate study360 robustness sanity stability speed test all
 
 data:
-	$(PY) -m openxg data
+	$(PY) -m openxg data --with-360
 
 matches:
 	$(PY) -m openxg matches
@@ -15,10 +15,12 @@ split: matches
 shots: split
 	$(PY) -m openxg shots
 
-summary:
-	$(PY) -m openxg summary
+summary features threesixty train evaluate study360 robustness sanity stability speed:
+	$(PY) -m openxg $@
 
 test:
 	$(PY) -m pytest
 
-all: data shots summary test
+all:
+	$(PY) -m openxg all
+	$(PY) -m pytest
