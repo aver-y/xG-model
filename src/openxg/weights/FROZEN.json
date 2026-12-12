@@ -1,0 +1,26 @@
+{
+ "frozen_at": "2026-12-12T13:04:59",
+ "git_commit_of_code": "b6cef828b20273b99fecdb7e09d8b02cba46fc2f",
+ "data_version": "4b73468fc5b0f1950f9f66fada70ad3a4f9327cb",
+ "weights": {
+  "defaults.json": "fec26ade90d2d7d55c5e8ddf357ed1f672183ba840a99fe7b00766ac7ea086eb",
+  "lgbm_T0.json": "6d7e9d6ea2d2015b1c11af5fa05a8c4d16b13cfb15d6224ba92a0813e07b9240",
+  "lgbm_T0.txt.gz": "94aad1dfd3c244769db1ae37e9747bf7c6793eee68ab2a21bc5e5540a52bf96e",
+  "lgbm_T1.json": "e13ba4cc045f9036179a9c4b3b1a4d1e64528b3d8e0bfc75fe0bf20ed5aac554",
+  "lgbm_T1.txt.gz": "f7a535173c2b9562bfb096ff6b329184a40190d87eb99cb6a86802563b1d7ede",
+  "lgbm_T2.json": "996acb34ed7ad1156a1d2be245b1befc8c6a8aab1dfe5e857c856c85705146ad",
+  "lgbm_T2.txt.gz": "c55e4a2d2bf7f30969dd08975cb1abc2a8ee6f9fd5e3bb3090f91d7a872d8f9d",
+  "lgbm_T2on360.json": "581558f189f3ba07acd51cadbad0ce1157949afc0be333a46f8c98b3210b4bbf",
+  "lgbm_T2on360.txt.gz": "88805cc34fc9374c7bc7df7b1987596b7f5cbbccdab3e9ddc100d301523269e0",
+  "lgbm_T3.json": "686709cd4d64f2939ae502eed660b76bb52853aff845bf664ad86febc8473717",
+  "lgbm_T3.txt.gz": "e9c81c031bd9d578e6b85c01ead9ebd8c72b9544775ce9a9b846b2d46dd6eda0",
+  "lgbm_TR.json": "aa36b50093bd034ad7a601efb195d989e83521a6aeb4991448c2723f2a23ff31",
+  "lgbm_TR.txt.gz": "0d73cff8f5c482f43d78dbb4f627b827880321eaf0c731306fd0f298a629a41a",
+  "logreg_T0.json": "be3805d62f0b03483a74a9fe733f864aefdcf4cb35794a2e90fb3818dc161de1",
+  "logreg_T1.json": "1c2c5f5814265fe37fb648aa9e2e9c6cf1317acfa43caa20a4397bb2cf471f8b",
+  "logreg_T2.json": "00eb2a142fd2acb13a23e1d76be60767d02b6f5b3cc7242345aaf241868c278a",
+  "logreg_T2on360.json": "889745bd4a5ddaefea1e429cfc600e027c147d04aed3a011bad528dbcc955773",
+  "logreg_T3.json": "5257634103d5dc6a810bb5c67d377439b126f808f051c67809fac0f64fcfd67c",
+  "logreg_TR.json": "506440975f43f24a4a220170fccaf0662e4892c8629b5c09accc7c334c71a8ee"
+ }
+}
