@@ -1,123 +1,218 @@
 # OpenXG
 
-An open, calibrated expected-goals model for unseen competitions (COMP 5118, CARDS P2-a).
+OpenXG estimates the chance that a football shot will go in. Add up those probabilities to get a team's expected goals, or xG, for a match or a season.
 
-Release v1.0 includes portable model weights (LightGBM text and JSON, no pickle).
-See [model card](reports/model_card.md) for results and limitations and
-[feedback response](reports/feedback_response.md) for the proposal response.
+**OpenXG: How well do shot probabilities transfer across football competitions?**  
+Jonah Pasquantonio, Avery Zeng and Austin Thambipillai  
+Carleton University, COMP 5118, CARDS P2-a
 
-## Use a released model
+[Predict one shot](#predict-one-shot) · [Choose a model](#choose-a-model) · [Check the paper's results](#check-the-papers-results) · [Model card](reports/model_card.md)
+
+## What we found
+
+At Euro 2024, our main model, LightGBM T2, predicted 116 goals from non-penalty shots. Teams scored 98. At Women's Euro 2025, it predicted 88 and teams scored 95. Those errors partly cancel when you combine the tournaments. A coach looking at just one tournament could mistake a gap like that for unusually good or poor finishing.
+
+We compared OpenXG with StatsBomb's own xG on the same 4,069 non-penalty shots across four tournaments. Lower Brier scores and lower log loss mean more accurate predictions.
+
+| Model | What it knows about the shot | Brier score | Log loss |
+|---|---|---:|---:|
+| Logistic regression T0 | Location | 0.07609 | 0.27531 |
+| Logistic regression T2 | Location, event details and player positions | 0.06902 | 0.24551 |
+| LightGBM T1 | Location and event details | 0.07131 | 0.25497 |
+| LightGBM TR | Location and player positions | 0.06970 | 0.24798 |
+| LightGBM T2 | Location, event details and player positions | 0.06829 | 0.24245 |
+| StatsBomb | The xG value StatsBomb supplies for each shot | 0.06849 | 0.24562 |
+
+Knowing where the keeper and defenders stood helped more than switching from logistic regression to LightGBM. **We found no clear winner between LightGBM T2 and StatsBomb.** The 95% confidence intervals for both score differences included zero.
+
+We also compared two models on 2,102 shots with StatsBomb 360 coverage. Once we knew where players stood at the shot, adding the camera view and player positions at the last pass did little to improve calibration.
+
+<details>
+<summary>How often did teams score at the probabilities T2 predicted?</summary>
+
+The dashed line shows perfect agreement. Below it, teams scored less often than the model predicted. For example, T2 gave 575 shots a 10% to 20% chance of going in. Its average prediction was 14.05%. Teams scored on 67 of those shots, or 11.65%.
+
+![LightGBM T2 calibration on the final test. Most shots fall below 10% xG, and the model overestimates the scoring rate in the next band.](reports/final/figures/reliability_lgbm_T2_none.png)
+
+</details>
+
+## Predict one shot
+
+OpenXG 1.0.0 includes the [model weights](src/openxg/weights/). You can run this example on a CPU without downloading match data or training a model.
+
+You'll need Git and Python 3.11 or later. The examples use Python 3.13. If you already have the repository, open its root folder and skip to the instructions for your operating system.
+
+```sh
+git clone https://github.com/aver-y/xG-model.git
+cd xG-model
+```
+
+### macOS and Linux
+
+On macOS, install the OpenMP runtime for LightGBM with `brew install libomp`.
+
+```sh
+python3.13 -m venv .venv
+source .venv/bin/activate
+python -m pip install -e ".[dev]"
+```
+
+### Windows PowerShell
+
+Keep the repository outside OneDrive so it won't sync your virtual environment.
+
+```powershell
+py -3.13 -m venv .venv
+.\.venv\Scripts\Activate.ps1
+python -m pip install -e ".[dev]"
+```
+
+If PowerShell blocks activation, skip that line and use `.\.venv\Scripts\python.exe` instead of `python` for the remaining commands.
+
+### Try it
+
+Run `python` in the same terminal and paste this example. The player shoots from 12 yards out, directly in front of goal, during open play in a women's match.
 
 ```python
 from openxg import predict_shot
 
-shot = {"x": 108.0, "y": 34.0, "gender": "female", "body_part": "Left Foot",
-        "technique": "Normal", "shot_type": "Open Play", "play_pattern": "Regular Play"}
-predict_shot(shot, model="lgbm", feature_set="T0")
+shot = {"x": 108.0, "y": 40.0, "gender": "female"}
+xg = predict_shot(shot, model="logreg", feature_set="T0")
+print(f"{xg:.1%}")
 ```
 
-Coordinates are StatsBomb yards, attacking towards x = 120. T2 accepts annotated
-freeze frames; TR uses positions only. `predict_shots` supports batch prediction.
-Released calibration defaults live in `src/openxg/weights/defaults.json`.
+You should see `14.2%`. The model only knows the shot location and the competition's gender category. It gives the same estimate whether two defenders block the goal or the striker has a clear shot.
 
-Before the final test, the team reviews the reports and model card, runs
-`python -m openxg freeze`, and commits `src/openxg/weights/FROZEN.json`.
-Only then run `python -m openxg final-test --confirm` once together and commit
-`reports/final/`. Neither command is part of `all`.
+## Choose a model
 
-## Setup
+`predict_shot` defaults to LightGBM T2. To use logistic regression instead, set `model="logreg"`. Both models take `x`, `y` and `gender`. Choose `feature_set` based on what else you know about the shot.
 
-### Windows PowerShell (keep everything local)
+| Information beyond location and gender | `feature_set` |
+|---|---|
+| No other information | `T0` |
+| Event details such as body part, technique and pressure | `T1` |
+| Player positions at the shot, but no event details | `TR` |
+| Both event details and player positions | `T2` |
 
-Run these commands from the repository folder. `%LOCALAPPDATA%` is local to
-the computer and is not synchronized by OneDrive, so the virtual environment
-and the several-GB data directory stay off OneDrive:
+A freeze frame records where the other players stood when the shooter struck the ball. If you don't have one, choose T0 or T1 rather than passing an empty frame. TR works with tracking data, but you still need to identify the shot and its location.
 
-```powershell
-# If the repository is currently inside OneDrive, clone it to a local folder first:
-git clone https://github.com/aver-y/xG-model.git "$env:USERPROFILE\src\xG-model"
-Set-Location "$env:USERPROFILE\src\xG-model"
+The [input guide](docs/features.md) explains each field. We use T3 for the [360 study](reports/study360/) only. You can't pass it to `predict_shot`.
 
-$projectDir = (Get-Location).Path
-$venvDir = Join-Path $env:LOCALAPPDATA "openxg-venv"
-$dataDir = Join-Path $env:LOCALAPPDATA "openxg-data"
+<details>
+<summary>Coordinates, player positions and batches</summary>
 
-New-Item -ItemType Directory -Force -Path $dataDir | Out-Null
-py -3.11 -m venv $venvDir
-& "$venvDir\Scripts\Activate.ps1"
-python -m pip install -e "${projectDir}[dev]"
+Use StatsBomb coordinates in yards on a 120 by 80 pitch. Both teams attack towards `x = 120`. The goal centre sits at `(120, 40)` and the posts at `y = 36` and `y = 44`.
 
-# Use this directory for the current PowerShell session and future sessions.
-$env:OPENXG_DATA_DIR = $dataDir
-[Environment]::SetEnvironmentVariable("OPENXG_DATA_DIR", $dataDir, "User")
-```
+For TR and T2, pass `freeze_frame` as a list of the other players at the moment of the shot. Leave out the shooter. Give each player an `x`, a `y` and two booleans, `teammate` and `is_keeper`. Use the same coordinate system for the shot and every player.
 
-If the repository is already outside OneDrive, skip the `git clone` and
-`Set-Location` lines. If PowerShell blocks activation, run
-`Set-ExecutionPolicy -Scope CurrentUser RemoteSigned` once, then activate the
-environment again.
+For a batch, call `predict_shots(shots, freeze_frames)` with pandas DataFrames. Give each shot a unique `shot_id` and use that ID on every player row for the shot. The function returns one probability per shot in the original order. See the [prediction API](src/openxg/predict.py) for field names and defaults.
 
-### macOS/Linux
+</details>
 
-```bash
-# macOS only: LightGBM requires the OpenMP runtime.
-brew install libomp
+## How we tested OpenXG
 
-python -m venv .venv
-source .venv/bin/activate
-pip install -e ".[dev]"
+We developed the models on 95,677 non-penalty shots from 3,795 matches in 22 competitions. We held out whole competitions in turn. Within each round, we used only the remaining competitions to tune the models and compare Platt scaling, isotonic regression and no adjustment.
 
-# Keep raw and generated data outside synced folders.
+We froze the models before the final test. We then scored 166 matches from the 2023 Africa Cup of Nations, Copa América 2024, Euro 2024 and Women's Euro 2025. The [match list](splits/final_test.csv) identifies each game. Earlier editions of both European tournaments stayed in development.
+
+We kept StatsBomb's xG in a separate table for comparison. OpenXG never uses it to predict a shot. We don't know whether StatsBomb trained its own model on any of the final matches.
+
+Use xG to compare the chances teams create and concede. It can't tell you how well an individual player finishes. For more on missing players and errors in tracking data, see the [model card](reports/model_card.md#limitations).
+
+<details>
+<summary>Which shots and seasons count?</summary>
+
+We exclude shoot-outs. Own goals change the score but don't count as shots for the attacking team. We keep penalties separate from the comparisons above. For `shot_type="Penalty"`, the API returns the development conversion rate of 76.7%.
+
+Some seasons follow one club. We flag seasons where one team played at least 75% of the matches in the sample. We also [repeat the comparison without those seasons](reports/eval/no_single_team/).
+
+The [study protocol](docs/preregistration.md) covers the split, scoring rules and amendments. The [proposal response](reports/feedback_response.md) explains why we chose them.
+
+</details>
+
+## Check the paper's results
+
+You can check the numbers in the paper without running any code. The [final run record](reports/final/RUN.json) lists the code revision, data version and hashes of the files we used.
+
+| In the paper | Where to look |
+|---|---|
+| Table 1. Development scores | [Scores before recalibration](reports/eval/metrics_pooled.csv), select `calibration=none` |
+| Table 2. Final scores | [Final scores](reports/final/metrics_pooled.csv) and [calibration choices](src/openxg/weights/defaults.json) |
+| Table 3. Differences between models | [Development comparisons](reports/eval/paired.csv) and [final comparisons](reports/final/paired.csv) |
+| Table 4. What StatsBomb 360 adds | [Development scores](reports/study360/metrics_pooled.csv) and [final scores](reports/final/study360/metrics_pooled.csv), compare `T2_360` and `T3` with LightGBM and Platt scaling |
+| Figure 2. Calibration | [Shots by probability band](reports/final/reliability.csv) and [tournament estimates](reports/final/metrics_by_competition.csv) |
+| Section 8. Team performance and tracking errors | [Season halves](reports/stability/split_half.csv), [position errors](reports/robustness/grid_summary.csv) and [missed shots](reports/robustness/detection_error.csv) |
+
+The paper uses logistic T0 **without recalibration** as its reference. The quick example uses the release default, isotonic regression. To match the paper's reference, pass `calibration="none"` to `predict_shot`.
+
+## Rebuild the development results
+
+**A rebuild replaces the model weights and development reports.** Use a separate copy of the repository and allow several GB for the data download. Skip this step if you only want to make predictions or check the final scores.
+
+<details>
+<summary>Data location, commands and tests</summary>
+
+Follow the installation steps in the separate copy. Run the commands below in your terminal, not the Python prompt.
+
+OpenXG puts downloads, caches and shot tables in `data/` by default. To keep them outside a synced folder, set `OPENXG_DATA_DIR` to a fresh directory in your current terminal. This setting doesn't move existing files or change where OpenXG writes weights and reports.
+
+On macOS or Linux:
+
+```sh
 export OPENXG_DATA_DIR="$HOME/openxg-data"
 ```
 
-The `OPENXG_DATA_DIR` setting controls raw data, caches, processed tables, and
-locked test outputs. It defaults to `./data` only when the variable is not set.
+In Windows PowerShell:
 
-## Rebuild everything
+```powershell
+$env:OPENXG_DATA_DIR = Join-Path $env:LOCALAPPDATA "openxg-data"
+```
 
-```bash
-python -m openxg all     # development pipeline, including evaluation, studies, speed and model card
+Run these commands from the repository root:
+
+```sh
+python -m openxg all
 python -m pytest
 ```
 
-Or run individual commands (`make data shots summary test` covers the data preparation steps):
+`all` fetches the StatsBomb revision in [DATA_VERSION](DATA_VERSION), including 360 data. It prepares separate development and locked test tables, trains on development shots and rebuilds the development reports. It doesn't freeze models or score the locked test set.
 
-| command | output |
+We used random seed `5118`. [pyproject.toml](pyproject.toml) lists the package versions. Our [timing measurements](reports/speed.csv) cover prediction on an AMD processor running Windows, not the time to retrain the models.
+
+To run one stage at a time, put `python -m openxg` before each command. For example, `python -m openxg evaluate` calculates scores from the predictions that `train` saved.
+
+| Commands in order | What they produce |
 |---|---|
-| `python -m openxg data` | StatsBomb open data checked out at the commit in `DATA_VERSION` (sparse: no `three-sixty/` unless `--with-360`) |
-| `python -m openxg matches` | `processed/matches.parquet`: one row per match, with `has_360`, `single_team_season`, `is_final_test` |
-| `python -m openxg split` | `splits/final_test.csv` (committed; refuses to change) |
-| `python -m openxg shots` | `processed/shots_dev.parquet`, `freeze_frames_dev.parquet`, `statsbomb_xg_dev.parquet`; the same for the test set under `locked/`; `reports/label_mismatches.csv` |
-| `python -m openxg summary` | `reports/week1_summary.csv` (dev only) |
-| `python -m openxg features` | Development and locked-test feature tables for T0–T2/TR |
-| `python -m openxg threesixty` | 360 frames and T3 feature tables |
-| `python -m openxg train` | Nested leave-one-competition-out tuning, calibration, predictions, model weights, and `reports/tuning/` logs |
-| `python -m openxg speed` | Prediction latency and throughput in `reports/speed.csv`; requires trained weights |
-| `python -m openxg evaluate` | Evaluation tables, comparisons and figures in `reports/eval/` |
-| `python -m openxg study360` | T2 versus T3 on matched 360 shots in `reports/study360/` |
-| `python -m openxg robustness` | Tracking perturbation studies in `reports/robustness/` |
-| `python -m openxg sanity` | Mirror symmetry, surfaces and ray checks in `reports/sanity/` |
-| `python -m openxg stability` | Team-xG split-half results in `reports/stability/` |
-| `python -m openxg card` | Regenerates the results section of `reports/model_card.md` |
-| `python -m openxg freeze` | Records weight hashes and code commit in `weights/FROZEN.json` |
-| `python -m openxg final-test --confirm` | Scores the frozen models on the locked test set, once after team review |
+| `data --with-360`, `matches`, `split` | The source data, match list and fixed test split |
+| `shots`, `summary`, `features`, `threesixty` | Shot tables, player positions and model inputs |
+| `train`, `evaluate` | Weights, [tuning records](reports/tuning/) and [development scores](reports/eval/) |
+| `study360`, `robustness`, `sanity`, `stability` | The 360 comparison, tracking experiments, geometry checks and team results |
+| `speed`, `card` | Prediction timings and the results section of the model card |
 
-Training supports `--kinds logreg lgbm lgbm_free`, `--sets T0 T1 T2 TR`, and
-`--jobs N`. Calibration uses inner out-of-fold predictions from training
-competitions only. Run the focused model checks with
-`python -m pytest tests/test_models.py`; the development-grid monotonicity check
-requires built shot and feature tables.
+After you prepare the data, you can try a smaller training run with two workers. This skips some models, so it won't reproduce every table.
 
-## Data decisions
+```sh
+python -m openxg train --kinds logreg lgbm --sets T0 T2 --jobs 2
+```
 
-- **Pinned data.** `DATA_VERSION` holds the open-data commit. Never use `statsbomb.load_open_data()` in the pipeline; it reads GitHub's live branch.
-- **Final test set** (set aside before any shot was read, used once at the end): AFCON 2023 (1267/107), Euro 2024 (55/282), Copa América 2024 (223/282), Women's Euro 2025 (53/315). Load it only with `load_shots(final=True)`. Euro 2020 and Women's Euro 2022 stay in dev.
-- **Leave-one-competition-out folds** use `competition_id`, pooling seasons (La Liga is one fold).
-- **Single-team seasons**: one team plays in ≥ 75% of the season's matches (Barcelona's La Liga years, one-match finals, ...). Flagged, not dropped.
-- **Shots**: every StatsBomb shot outside shoot-outs (period 5). Penalties are kept and flagged with `is_penalty`. Own goals are not shots but count towards the score.
-- **Coordinates**: kloppy's StatsBomb system (half-cell shift applied), attacking towards x = 120, goal centre (120, 40), posts at y = 36 and 44. Freeze frames get the same shift as their shot.
-- **No post-shot information**: columns come from an allowlist in `src/openxg/shots.py`; `statsbomb_xg` lives in its own file for the comparison only. `tests/test_leakage.py` rebuilds every fixture shot from only the events before it and checks the row is unchanged.
-- `open_goal` and `one_on_one` are StatsBomb annotator judgements made before the shot; they are in the table, but no feature set in the proposal uses them yet.
+The [tests](tests/) check, among other things, that [later events don't change a shot's inputs](tests/test_leakage.py). To check the models alone, run `python -m pytest tests/test_models.py`. Some checks need the development tables.
 
-Data: [StatsBomb Open Data](https://github.com/statsbomb/open-data), used under its non-commercial licence with attribution. Released weights carry the same non-commercial and attribution terms. Code: MIT.
+</details>
+
+We ran the final test once. Use the [weight hashes](src/openxg/weights/FROZEN.json) to identify the models behind the [final reports](reports/final/). Don't tune a new model on those results. The [evaluation code](src/openxg/final.py) checks the hashes and requires a clean working tree and a recorded reason for any repeat run.
+
+## Cite the paper
+
+```bibtex
+@unpublished{pasquantonio2026openxg,
+  title  = {{OpenXG}: How well do shot probabilities transfer across football competitions?},
+  author = {Pasquantonio, Jonah and Zeng, Avery and Thambipillai, Austin},
+  year   = {2026},
+  note   = {COMP 5118 course paper, Carleton University},
+  url    = {https://github.com/aver-y/xG-model}
+}
+```
+
+## Licence and attribution
+
+We release the code under the MIT licence. [StatsBomb Open Data](https://github.com/statsbomb/open-data) supplied the match events and player positions. Use the data and model weights only for non-commercial work and credit StatsBomb.
